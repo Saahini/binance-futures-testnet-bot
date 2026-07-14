@@ -1,18 +1,18 @@
-from dotenv import load_dotenv
-from pathlib import Path
 import os
+from dotenv import load_dotenv
 from binance.client import Client
 
-load_dotenv(Path(__file__).resolve().parent.parent / ".env")
+load_dotenv()
 
-API_KEY = os.getenv("API_KEY")
-API_SECRET = os.getenv("API_SECRET")
+API_KEY = os.getenv("BINANCE_API_KEY")
+API_SECRET = os.getenv("BINANCE_SECRET_KEY")
 
 client = Client(
-    api_key=API_KEY,
-    api_secret=API_SECRET,
+    API_KEY,
+    API_SECRET,
     testnet=True
 )
 
-def get_client():
-    return client
+# Synchronize local timestamp with Binance server
+server_time = client.get_server_time()
+client.timestamp_offset = server_time["serverTime"] - int(__import__("time").time() * 1000)

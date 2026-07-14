@@ -1,18 +1,20 @@
-def validate_order(symbol, side, order_type, quantity, price=None):
-    side = side.upper()
-    order_type = order_type.upper()
+VALID_SIDES = ["BUY", "SELL"]
+VALID_TYPES = ["MARKET", "LIMIT"]
 
-    if side not in ["BUY", "SELL"]:
+
+def validate_input(symbol, side, order_type, quantity, price=None):
+    if not symbol:
+        raise ValueError("Symbol cannot be empty.")
+
+    if side.upper() not in VALID_SIDES:
         raise ValueError("Side must be BUY or SELL.")
 
-    if order_type not in ["MARKET", "LIMIT"]:
+    if order_type.upper() not in VALID_TYPES:
         raise ValueError("Order type must be MARKET or LIMIT.")
 
-    if float(quantity) <= 0:
-        raise ValueError("Quantity must be greater than 0.")
+    if quantity <= 0:
+        raise ValueError("Quantity must be greater than zero.")
 
-    if order_type == "LIMIT":
-        if price is None:
-            raise ValueError("Price is required for LIMIT orders.")
-        if float(price) <= 0:
-            raise ValueError("Price must be greater than 0.")
+    if order_type.upper() == "LIMIT":
+        if price is None or price <= 0:
+            raise ValueError("LIMIT orders require a valid price.")

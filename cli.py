@@ -1,33 +1,57 @@
+import argparse
+
 from bot.orders import place_order
-from bot.validators import validate_order
+from bot.validators import validate_input
 
-print("="*45)
-print(" Binance Futures Testnet Trading Bot ")
-print("="*45)
 
-symbol = input("Symbol (BTCUSDT): ").upper()
-side = input("Side (BUY/SELL): ").upper()
-order_type = input("Type (MARKET/LIMIT): ").upper()
-quantity = input("Quantity: ")
+def main():
+    parser = argparse.ArgumentParser(description="Binance Futures Testnet Trading Bot")
 
-price = None
+    parser.add_argument("--symbol", required=True)
+    parser.add_argument("--side", required=True)
+    parser.add_argument("--type", required=True)
+    parser.add_argument("--quantity", type=float, required=True)
+    parser.add_argument("--price", type=float)
 
-if order_type == "LIMIT":
-    price = input("Price: ")
+    args = parser.parse_args()
 
-try:
+    try:
+        validate_input(
+            args.symbol,
+            args.side,
+            args.type,
+            args.quantity,
+            args.price,
+        )
 
-    validate_order(symbol, side, order_type, quantity, price)
+        print("\n========== ORDER REQUEST ==========")
+        print(f"Symbol   : {args.symbol}")
+        print(f"Side     : {args.side}")
+        print(f"Type     : {args.type}")
+        print(f"Quantity : {args.quantity}")
 
-    response = place_order(symbol, side, order_type, quantity, price)
+        if args.price:
+            print(f"Price    : {args.price}")
 
-    print("\n========== SUCCESS ==========")
-    print("Order ID :", response.get("orderId"))
-    print("Status   :", response.get("status"))
-    print("Executed :", response.get("executedQty"))
-    print("Avg Price:", response.get("avgPrice","N/A"))
+        response = place_order(
+            args.symbol,
+            args.side,
+            args.type,
+            args.quantity,
+            args.price,
+        )
 
-except Exception as e:
+        print("\n========== ORDER RESPONSE ==========")
+        print("Order ID      :", response.get("orderId"))
+        print("Status        :", response.get("status"))
+        print("Executed Qty  :", response.get("executedQty"))
+        print("Average Price :", response.get("avgPrice", "N/A"))
 
-    print("\nERROR")
-    print(e)
+        print("\nOrder placed successfully.")
+
+    except Exception as e:
+        print("\nError:", e)
+
+
+if __name__ == "__main__":
+    main()
